@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#245b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Delivery Access">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Delivery Access</title>
+<style>
+:root{--green:#245b45;--bg:#f3f6f4;--card:#fff;--ink:#17231d;--muted:#65736b;--line:#dce5df;--red:#a33b35}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--green);color:white;padding:18px 18px 20px;padding-top:calc(18px + env(safe-area-inset-top));position:sticky;top:0;z-index:3}
+h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:#e0eee6;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px calc(36px + env(safe-area-inset-bottom))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #183d2610}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+input,textarea,select{font:inherit;width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:white;color:var(--ink);margin:5px 0 10px}
+textarea{min-height:76px;resize:vertical}label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin-top:5px}
+button,.filebtn{border:0;border-radius:11px;padding:12px 14px;font:600 14px inherit;background:var(--green);color:white;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button.secondary,.filebtn.secondary{background:#e8f0eb;color:var(--green)}button.danger{background:#fae9e7;color:var(--red)}
+button:disabled{opacity:.5}.tabs{display:flex;gap:8px;margin-bottom:13px}.tabs button{flex:1}
+.tabs button.active{background:var(--green);color:white}.tabs button:not(.active){background:#e8f0eb;color:var(--green)}
+.item{border:1px solid var(--line);border-radius:13px;padding:13px;margin-top:10px;background:white}
+.item h3{margin:0 0 5px;font-size:17px}.muted{color:var(--muted);font-size:13px}.code{font-weight:700;letter-spacing:1px}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid>div{min-width:0}
+small.note{display:block;color:var(--muted);line-height:1.45;margin-top:9px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:10;display:flex;align-items:center;justify-content:center;padding:20px}
+#lock .card{width:min(100%,420px)}.pill{background:#e8f0eb;color:var(--green);padding:4px 9px;border-radius:99px;font-size:12px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}
+a{color:var(--green)}
+</style>
+</head>
+<body>
+<div id="lock">
+ <div class="card">
+  <h1>🔐 Delivery Access</h1><p class="muted">Directorio privado de entregas</p>
+  <div id="setupPin" class="hidden">
+   <p>Configura un PIN de 6 dígitos para proteger tus ubicaciones y códigos.</p>
+   <label>Crear PIN</label><input id="newPin" inputmode="numeric" type="password" maxlength="6" placeholder="6 dígitos">
+   <label>Confirmar PIN</label><input id="confirmPin" inputmode="numeric" type="password" maxlength="6" placeholder="Repite el PIN">
+   <button id="savePin" style="width:100%">Crear protección</button>
+  </div>
+  <div id="enterPin" class="hidden">
+   <p>Introduce tu PIN para abrir el directorio.</p>
+   <input id="pinInput" inputmode="numeric" type="password" maxlength="6" placeholder="PIN de 6 dígitos">
+   <button id="unlockBtn" style="width:100%">Desbloquear</button>
+   <small class="note">El PIN se guarda como verificador local en este dispositivo. No lo olvides.</small>
+  </div>
+  <div id="lockError" class="muted" role="status"></div>
+ </div>
+</div>
+<header><h1>📍 Delivery Access</h1><p>Directorio de ubicaciones y accesos · uso sin conexión</p></header>
+<main>
+ <div class="tabs">
+  <button class="active" data-tab="list">Ubicaciones</button>
+  <button data-tab="add">Agregar</button>
+  <button data-tab="tools">Importar / respaldo</button>
+ </div>
+ <section id="listTab">
+  <div class="card">
+   <label for="search">Buscar por código, nombre, dirección o ciudad</label>
+   <input id="search" placeholder="Ej. LOC-0001, edificio o calle">
+   <div class="row between"><span class="muted" id="count">0 ubicaciones</span><span class="pill">Guardado en este iPhone</span></div>
+  </div>
+  <div id="locations"></div>
+  <div id="empty" class="card muted">Todavía no hay ubicaciones. Usa «Agregar» o importa tu archivo de Excel.</div>
+ </section>
+ <section id="addTab" class="hidden">
+  <div class="card">
+   <h2 id="formTitle" style="margin:0 0 8px">Nueva ubicación</h2>
+   <form id="locationForm">
+    <input id="editId" type="hidden">
+    <label>Código identificador *</label><input id="code" required placeholder="Ej. LOC-0001">
+    <label>Nombre del edificio, cliente o complejo</label><input id="name" placeholder="Nombre">
+    <label>Tipo de ubicación</label><select id="kind"><option value="">Seleccionar</option><option>Apartamento</option><option>Casa</option><option>Edificio</option><option>Negocio</option><option>Almacen</option><option>Otro</option></select>
+    <label>Dirección *</label><input id="address" required placeholder="Calle y número">
+    <div class="grid"><div><label>Ciudad</label><input id="city"></div><div><label>Estado</label><input id="state" value="CA"></div></div>
+    <div class="grid"><div><label>ZIP</label><input id="zip" inputmode="numeric"></div><div><label>Tipo de acceso</label><select id="accessType"><option value="">Seleccionar</option><option>Porton</option><option>Puerta</option><option>Intercomunicador</option><option>Casillero</option><option>Recepcion</option><option>Otro</option></select></div></div>
+    <label>Código de acceso (dato privado)</label><input id="accessCode" autocomplete="off" placeholder="Se oculta al consultar">
+    <label>Instrucciones de entrega</label><textarea id="instructions"></textarea>
+    <label>Notas</label><textarea id="notes"></textarea>
+    <div class="row"><button type="submit">Guardar ubicación</button><button type="button" class="secondary" id="clearForm">Limpiar</button></div>
+   </form>
+   <small class="note">Los registros se guardan en el almacenamiento local del navegador de este iPhone. Exporta copias periódicas para evitar perderlos.</small>
+  </div>
+ </section>
+ <section id="toolsTab" class="hidden">
+  <div class="card">
+   <h2 style="margin-top:0">Importar Excel o CSV</h2>
+   <p class="muted">Selecciona tu plantilla .xlsx o un archivo .csv. La importación reconoce los encabezados de la plantilla Delivery Access y actualiza los registros que tengan el mismo código.</p>
+   <input type="file" id="importFile" accept=".xlsx,.xls,.csv">
+   <button id="importBtn">Importar archivo</button>
+   <small class="note">La lectura de Excel usa una biblioteca que se carga desde internet. Para importar .xlsx necesitas conexión. El directorio ya guardado se puede consultar sin internet.</small>
+  </div>
+  <div class="card">
+   <h2 style="margin-top:0">Respaldo local</h2>
+   <p class="muted">Exporta todas las ubicaciones, incluidos los códigos de acceso, a un archivo JSON. Protégelo como información confidencial.</p>
+   <button id="exportBtn">Exportar respaldo JSON</button>
+   <label style="margin-top:15px">Restaurar respaldo JSON</label><input type="file" id="restoreFile" accept=".json">
+   <button class="secondary" id="restoreBtn">Restaurar respaldo</button>
+  </div>
+  <div class="card">
+   <h2 style="margin-top:0">Seguridad</h2>
+   <p class="muted">El PIN protege la apertura de esta interfaz. No equivale a cifrado fuerte del almacenamiento ni a Face ID nativo. No uses este prototipo para códigos especialmente sensibles hasta instalar una versión nativa con Keychain/Face ID.</p>
+   <button class="danger" id="lockNow">Bloquear ahora</button>
+  </div>
+ </section>
+ <footer>Delivery Access · Prototipo inicial · Haz respaldos frecuentes</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+const DB='delivery-access-db', STORE='locations', KEY='delivery-access-pin-hash';
+let db, records=[], revealed=new Set();
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const d=req.result;d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function all(){return new Promise((resolve,reject)=>{const r=db.transaction(STORE).objectStore(STORE).getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function put(x){return new Promise((resolve,reject)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).put(x);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
+function del(id){return new Promise((resolve,reject)=>{const t=db.transaction(STORE,'readwrite');t.objectStore(STORE).delete(id);t.oncomplete=resolve;t.onerror=()=>reject(t.error);});}
+async function digest(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+function showLock(){ $('lock').classList.remove('hidden'); const has=localStorage.getItem(KEY);$('setupPin').classList.toggle('hidden',!!has);$('enterPin').classList.toggle('hidden',!has);}
+async function setup(){const p=$('newPin').value,c=$('confirmPin').value;if(!/^\d{6}$/.test(p)||p!==c){$('lockError').textContent='Usa un PIN de 6 dígitos y confirma que coincida.';return;}localStorage.setItem(KEY,await digest(p+'|delivery-access'));$('lock').classList.add('hidden');}
+async function unlock(){const p=$('pinInput').value;if(await digest(p+'|delivery-access')===localStorage.getItem(KEY)){$('lock').classList.add('hidden');$('lockError').textContent='';$('pinInput').value='';}else $('lockError').textContent='PIN incorrecto.';}
+function escapeHTML(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){const q=$('search').value.toLowerCase().trim();const arr=records.filter(x=>[x.code,x.name,x.address,x.city,x.state,x.zip].join(' ').toLowerCase().includes(q));$('count').textContent=arr.length+' de '+records.length+' ubicaciones';$('empty').classList.toggle('hidden',records.length>0);$('locations').innerHTML=arr.map(x=>`<article class="item"><div class="row between"><h3>${escapeHTML(x.name||x.code)}</h3><span class="pill">${escapeHTML(x.code)}</span></div><div>${escapeHTML(x.address||'')}${x.city?', '+escapeHTML(x.city):''}${x.state?', '+escapeHTML(x.state):''} ${escapeHTML(x.zip||'')}</div><p class="muted">${escapeHTML(x.kind||'')}${x.accessType?' · '+escapeHTML(x.accessType):''}</p>${x.instructions?`<p>${escapeHTML(x.instructions)}</p>`:''}${x.accessCode?`<p class="code">Acceso: ${revealed.has(x.id)?escapeHTML(x.accessCode):'••••••••'} <button class="secondary" data-reveal="${x.id}">${revealed.has(x.id)?'Ocultar':'Mostrar'}</button></p>`:''}${x.notes?`<p class="muted">${escapeHTML(x.notes)}</p>`:''}<div class="row"><button class="secondary" data-edit="${x.id}">Editar</button><button class="danger" data-delete="${x.id}">Eliminar</button></div></article>`).join('');}
+function resetForm(){ $('locationForm').reset();$('editId').value='';$('formTitle').textContent='Nueva ubicación';$('state').value='CA';}
+function tab(name){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));['list','add','tools'].forEach(t=>$(t+'Tab').classList.toggle('hidden',t!==name));}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('savePin').onclick=setup;$('unlockBtn').onclick=unlock;$('pinInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+$('search').oninput=render;$('clearForm').onclick=resetForm;
+$('locationForm').onsubmit=async e=>{e.preventDefault();const id=$('editId').value||crypto.randomUUID();const x={id,code:$('code').value.trim(),name:$('name').value.trim(),kind:$('kind').value,address:$('address').value.trim(),city:$('city').value.trim(),state:$('state').value.trim(),zip:$('zip').value.trim(),accessType:$('accessType').value,accessCode:$('accessCode').value,instructions:$('instructions').value.trim(),notes:$('notes').value.trim(),updatedAt:new Date().toISOString()};if(records.some(r=>r.code.toLowerCase()===x.code.toLowerCase()&&r.id!==id)){alert('Ese código identificador ya existe. Usa uno único o edita el registro existente.');return;}await put(x);records=await all();resetForm();render();tab('list');};
+$('locations').onclick=async e=>{const r=e.target.closest('button');if(!r)return;const id=r.dataset.reveal||r.dataset.edit||r.dataset.delete;if(r.dataset.reveal){revealed.has(id)?revealed.delete(id):revealed.add(id);render();}if(r.dataset.edit){const x=records.find(v=>v.id===id);for(const [k,v] of Object.entries({editId:'id',code:'code',name:'name',kind:'kind',address:'address',city:'city',state:'state',zip:'zip',accessType:'accessType',accessCode:'accessCode',instructions:'instructions',notes:'notes'}))$(k).value=x[v]||'';$('formTitle').textContent='Editar ubicación';tab('add');}if(r.dataset.delete&&confirm('¿Eliminar esta ubicación?')){await del(id);records=await all();render();}};
+function download(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);}
+$('exportBtn').onclick=()=>download('Delivery_Access_Respaldo_'+new Date().toISOString().slice(0,10)+'.json',new Blob([JSON.stringify({format:'DeliveryAccessBackup',version:1,exportedAt:new Date().toISOString(),locations:records},null,2)],{type:'application/json'}));
+$('restoreBtn').onclick=async()=>{const f=$('restoreFile').files[0];if(!f){alert('Selecciona un archivo JSON.');return;}try{const j=JSON.parse(await f.text());if(!Array.isArray(j.locations))throw Error();if(!confirm('Se agregarán o actualizarán '+j.locations.length+' registros según su ID. ¿Continuar?'))return;for(const x of j.locations)await put(x);records=await all();render();alert('Respaldo restaurado.');}catch(e){alert('El archivo no parece ser un respaldo válido de Delivery Access.');}};
+$('importBtn').onclick=async()=>{const f=$('importFile').files[0];if(!f){alert('Selecciona un archivo Excel o CSV.');return;}try{let rows;if(f.name.toLowerCase().endsWith('.csv')){const txt=await f.text();rows=parseCSV(txt);}else{if(!window.XLSX)throw Error('No se pudo cargar el lector Excel. Conéctate a internet y vuelve a intentar.');const buf=await f.arrayBuffer(),book=XLSX.read(buf);rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames.includes('Ubicaciones')?'Ubicaciones':book.SheetNames[0]],{defval:''});}let n=0;for(const r of rows){const x={id:crypto.randomUUID(),code:String(r.Codigo??r.codigo??'').trim(),name:String(r.Nombre??r.nombre??''),kind:String(r['Tipo de ubicacion']??''),address:String(r.Direccion??r.direccion??'').trim(),city:String(r.Ciudad??''),state:String(r.Estado??''),zip:String(r.ZIP??''),accessType:String(r['Tipo de acceso']??''),accessCode:String(r['Codigo de acceso']??''),instructions:String(r['Instrucciones de entrega']??''),notes:String(r.Notas??''),updatedAt:new Date().toISOString()};if(!x.code||!x.address)continue;const old=records.find(v=>v.code.toLowerCase()===x.code.toLowerCase());if(old)x.id=old.id;await put(x);n++;}records=await all();render();alert('Importación terminada: '+n+' filas agregadas o actualizadas.');}catch(e){alert(e.message||'No se pudo importar el archivo.');}};
+function parseCSV(t){const lines=t.replace(/^\uFEFF/,'').split(/\r?\n/).filter(Boolean);if(!lines.length)return[];const parse=line=>{let a=[],v='',q=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&q){v+='"';i++;}else if(c==='"')q=!q;else if(c===','&&!q){a.push(v);v='';}else v+=c;}a.push(v);return a;};const h=parse(lines.shift());return lines.map(l=>Object.fromEntries(parse(l).map((v,i)=>[h[i],v])));}
+$('lockNow').onclick=showLock;
+(async()=>{db=await openDB();records=await all();render();showLock();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+</script>
+</body></html>
