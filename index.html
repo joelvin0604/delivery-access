@@ -1,50 +1,28 @@
 <!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102a43"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102a43"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<title>Delivery Access</title>
-</head>
-<body>
-<header><div><div class="eyebrow">DIRECTORIO DE ENTREGAS</div><h1>Delivery Access</h1></div><span id="connection" class="pill">● Preparando</span></header>
+<title>Delivery Access</title></head><body>
+<header><div><small>DIRECTORIO DE ENTREGAS</small><h1>Delivery Access</h1></div><span id="status">En línea</span></header>
 <main>
-<section class="stats"><div><b id="total">0</b><span>Ubicaciones</span></div><div><b id="mapped">0</b><span>Con coordenadas</span></div></section>
-<section class="panel">
-<div class="section-head"><h2>Buscar ubicación</h2><button id="newBtn" class="secondary">＋ Agregar</button></div>
-<input id="search" class="search" placeholder="Código, dirección, nombre o ciudad" autocomplete="off">
-<div id="results" class="results"><p class="muted">Tus ubicaciones guardadas aparecerán aquí.</p></div>
-</section>
-<section class="panel" id="editor">
-<div class="section-head"><h2 id="formTitle">Agregar ubicación</h2><span class="muted small">Los campos con * son necesarios</span></div>
-<div class="form-grid">
-<label>Código único *<input id="code" placeholder="LOC-0001"></label>
-<label>Nombre o referencia<input id="name" placeholder="Edificio, complejo, cliente…"></label>
-<label class="wide">Dirección *<input id="address" placeholder="Número, calle, ciudad, estado y ZIP"></label>
-<div class="wide map-actions"><button id="locateBtn">Buscar dirección en el mapa</button><button id="pinBtn" class="secondary">Elegir punto manualmente</button></div>
-<div id="map" class="wide"></div>
-<p id="mapHelp" class="wide muted small">Escribe una dirección y pulsa “Buscar dirección en el mapa”. Puedes mover el marcador para afinar el punto.</p>
-<label>Latitud<input id="lat" inputmode="decimal" placeholder="Se completa desde el mapa"></label>
-<label>Longitud<input id="lng" inputmode="decimal" placeholder="Se completa desde el mapa"></label>
-<label class="wide">Notas de acceso<textarea id="notes" rows="2" placeholder="Instrucciones útiles para la entrega"></textarea></label>
-<label class="wide">Código / instrucciones de acceso <input id="access" placeholder="Dato opcional y sensible" type="password"></label>
+<section class="stats"><div><b id="total">0</b><span>Ubicaciones</span></div><div><b id="mapped">0</b><span>Con mapa</span></div></section>
+<section class="panel"><div class="heading"><h2>Mis ubicaciones</h2><button id="add">＋ Agregar</button></div>
+<input id="search" placeholder="Buscar por código, nombre o dirección">
+<div id="list" class="list"><p class="muted">Todavía no hay ubicaciones guardadas.</p></div></section>
+<section class="panel" id="editor"><h2 id="editorTitle">Nueva ubicación</h2>
+<div class="grid">
+<label>Código único *<input id="code" placeholder="LOC-001"></label>
+<label>Nombre / referencia<input id="name" placeholder="Edificio o cliente"></label>
+<label class="wide">Dirección completa *<input id="address" placeholder="Calle, ciudad, estado y ZIP"></label>
+<label>Latitud<input id="lat" placeholder="Opcional"></label><label>Longitud<input id="lng" placeholder="Opcional"></label>
+<label class="wide">Notas de acceso<textarea id="notes" rows="3" placeholder="Indicaciones para encontrar la entrada..."></textarea></label>
 </div>
-<div class="form-actions"><button id="saveBtn">Guardar ubicación</button><button id="clearBtn" class="secondary">Limpiar</button></div>
-<p class="privacy">Privacidad: los datos se guardan en este iPhone/navegador. El campo de acceso no está cifrado en esta versión; evita guardar contraseñas o códigos altamente sensibles.</p>
+<div class="actions"><button id="find">Buscar dirección en mapa</button><button class="light" id="save">Guardar</button><button class="light" id="cancel">Limpiar</button></div>
+<p class="muted tiny">La búsqueda de direcciones necesita Internet. Las ubicaciones guardadas permanecen en este dispositivo y se pueden consultar sin conexión.</p>
 </section>
-<section class="panel">
-<div class="section-head"><h2>Respaldo e importación</h2></div>
-<div class="tools">
-<button id="exportBtn" class="secondary">Exportar CSV</button>
-<label class="file-button secondary">Importar Excel / CSV<input id="importFile" type="file" accept=".xlsx,.xls,.csv"></label>
-<button id="installBtn" class="secondary" hidden>Instalar app</button>
-</div>
-<p class="muted small">Exporta una copia periódicamente. La importación reconoce: Codigo, Nombre, Direccion, Ciudad, Estado, ZIP, Latitud, Longitud, Notas y Acceso.</p>
-</section>
-</main>
-<div id="toast" role="status" aria-live="polite"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="app.js"></script>
-</body></html>
+<section class="panel"><h2>Importar y respaldar</h2><div class="actions">
+<label class="file">Importar Excel / CSV<input id="file" type="file" accept=".xlsx,.xls,.csv"></label>
+<button class="light" id="export">Exportar CSV</button><button class="light" id="backup">Respaldo JSON</button>
+</div><p class="muted tiny">Columnas reconocidas: Codigo, Nombre, Direccion, Latitud, Longitud y Notas. Si el código ya existe, se actualiza.</p></section>
+</main><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="app.js"></script></body></html>

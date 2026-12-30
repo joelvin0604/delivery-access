@@ -1,0 +1,27 @@
+DELIVERY ACCESS — PAQUETE WEB INSTALABLE
+
+CONTENIDO
+- Directorio de ubicaciones con códigos únicos.
+- Búsqueda, alta, edición y eliminación.
+- Coordenadas y acceso a navegación en mapas.
+- Importación de Excel/CSV (el lector externo necesita Internet al importar).
+- Exportación CSV y respaldo JSON.
+- Almacenamiento local en el dispositivo y caché básica para abrir la app sin conexión después de la primera visita.
+
+INSTALACIÓN
+1. Publica todos los archivos en un hosting HTTPS (por ejemplo GitHub Pages).
+2. En iPhone: abre la dirección en Safari > Compartir > Añadir a pantalla de inicio.
+3. En Android: abre la dirección en Chrome > menú > Instalar aplicación / Añadir a pantalla de inicio.
+4. Abre una vez con Internet para que se guarde la estructura básica.
+
+IMPORTANTE
+- Es una PWA, no una aplicación nativa distribuida por App Store o Google Play.
+- Los datos se guardan localmente en cada dispositivo. No se sincronizan automáticamente entre iPhone y Android.
+- El respaldo JSON/CSV debe guardarse aparte. Para restaurar, usa la importación CSV/Excel; el JSON es una copia de seguridad legible que puede necesitar conversión antes de reimportarse.
+- El mapa y la búsqueda de direcciones requieren Internet. Las direcciones ya guardadas se consultan offline, pero los mapas externos no.
+- No hay PIN, Face ID, cifrado de datos ni respaldo automático en iCloud en esta versión. No guardes claves ni códigos de acceso sensibles.
+- Para importar XLSX se carga SheetJS desde CDN; se necesita Internet en ese momento.
+
+COLUMNAS DE IMPORTACIÓN
+Codigo, Nombre, Direccion, Latitud, Longitud, Notas.
+El código debe ser único. Si ya existe, el registro se actualiza.
