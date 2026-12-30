@@ -1,28 +1,43 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102a43"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
-<title>Delivery Access</title></head><body>
-<header><div><small>DIRECTORIO DE ENTREGAS</small><h1>Delivery Access</h1></div><span id="status">En línea</span></header>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#315b49"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Delivery Access</title>
+</head>
+<body>
+<header><div class="brand"><span class="pin">📍</span><div><h1>Delivery Access</h1><p>Directorio de ubicaciones y accesos · uso sin conexión</p></div></div></header>
 <main>
-<section class="stats"><div><b id="total">0</b><span>Ubicaciones</span></div><div><b id="mapped">0</b><span>Con mapa</span></div></section>
-<section class="panel"><div class="heading"><h2>Mis ubicaciones</h2><button id="add">＋ Agregar</button></div>
-<input id="search" placeholder="Buscar por código, nombre o dirección">
-<div id="list" class="list"><p class="muted">Todavía no hay ubicaciones guardadas.</p></div></section>
-<section class="panel" id="editor"><h2 id="editorTitle">Nueva ubicación</h2>
-<div class="grid">
-<label>Código único *<input id="code" placeholder="LOC-001"></label>
-<label>Nombre / referencia<input id="name" placeholder="Edificio o cliente"></label>
-<label class="wide">Dirección completa *<input id="address" placeholder="Calle, ciudad, estado y ZIP"></label>
-<label>Latitud<input id="lat" placeholder="Opcional"></label><label>Longitud<input id="lng" placeholder="Opcional"></label>
-<label class="wide">Notas de acceso<textarea id="notes" rows="3" placeholder="Indicaciones para encontrar la entrada..."></textarea></label>
-</div>
-<div class="actions"><button id="find">Buscar dirección en mapa</button><button class="light" id="save">Guardar</button><button class="light" id="cancel">Limpiar</button></div>
-<p class="muted tiny">La búsqueda de direcciones necesita Internet. Las ubicaciones guardadas permanecen en este dispositivo y se pueden consultar sin conexión.</p>
+<nav class="tabs"><button class="tab active" data-tab="places">Ubicaciones</button><button class="tab" data-tab="editor">Agregar</button><button class="tab" data-tab="backup">Importar / respaldo</button></nav>
+<section id="places" class="tab-panel">
+ <div class="panel search-panel"><label for="search">Buscar por código, nombre, dirección o ciudad</label><input id="search" placeholder="Ej. LOC-0001, edificio o calle"><div class="search-meta"><span id="count">0 de 0 ubicaciones</span><span class="saved-pill">Guardado en este dispositivo</span></div></div>
+ <div id="list" class="list"><div class="empty">Todavía no hay ubicaciones. Usa «Agregar» o importa tu archivo de Excel.</div></div>
 </section>
-<section class="panel"><h2>Importar y respaldar</h2><div class="actions">
-<label class="file">Importar Excel / CSV<input id="file" type="file" accept=".xlsx,.xls,.csv"></label>
-<button class="light" id="export">Exportar CSV</button><button class="light" id="backup">Respaldo JSON</button>
-</div><p class="muted tiny">Columnas reconocidas: Codigo, Nombre, Direccion, Latitud, Longitud y Notas. Si el código ya existe, se actualiza.</p></section>
-</main><div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="app.js"></script></body></html>
+<section id="editor" class="tab-panel hidden">
+ <div class="panel"><div class="panel-title"><h2 id="editorTitle">Agregar ubicación</h2><button class="text-button" id="newLocation">Limpiar</button></div>
+  <label for="address">Buscar dirección en el mapa</label><div class="autocomplete"><input id="address" autocomplete="off" placeholder="Escribe una dirección o lugar..."><div id="suggestions" class="suggestions hidden"></div></div>
+  <div class="map-heading"><span>Selecciona el lugar en el mapa</span><button id="useMyLocation" class="small-button">Mi ubicación</button></div><div id="map" aria-label="Mapa para seleccionar ubicación"></div><p class="hint" id="mapHint">Busca una dirección y selecciona una sugerencia. También puedes mover el marcador.</p>
+  <div class="form-grid">
+   <label class="full">Dirección / calle<input id="street" placeholder="Calle y número"></label>
+   <label>Ciudad<input id="city" placeholder="Ciudad"></label><label>Estado<input id="state" placeholder="Estado"></label>
+   <label>Código postal<input id="postal" placeholder="ZIP"></label><label>País<input id="country" placeholder="País"></label>
+   <label>Código de ubicación *<input id="code" placeholder="LOC-0001"></label><label>Nombre / referencia<input id="name" placeholder="Edificio o cliente"></label>
+   <label>Latitud<input id="lat" inputmode="decimal" placeholder="Se completa con el mapa"></label><label>Longitud<input id="lng" inputmode="decimal" placeholder="Se completa con el mapa"></label>
+   <label class="full">Notas de acceso<textarea id="notes" rows="3" placeholder="Indicaciones para encontrar la entrada..."></textarea></label>
+  </div>
+  <div class="actions"><button id="save" class="primary">Guardar ubicación</button><button id="cancel" class="secondary">Cancelar</button></div>
+  <p class="hint">La búsqueda y el mapa necesitan Internet. Las direcciones, coordenadas y notas guardadas quedan disponibles sin conexión.</p>
+ </div>
+</section>
+<section id="backup" class="tab-panel hidden">
+ <div class="panel"><h2>Importar y respaldar</h2><p class="hint">Importa tu directorio desde Excel o CSV, o crea una copia de seguridad para conservar tus ubicaciones.</p>
+  <label class="file-button">Importar Excel / CSV<input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></label>
+  <div class="actions"><button class="secondary" id="export">Exportar CSV</button><button class="secondary" id="backupJson">Respaldo JSON</button></div>
+  <p class="hint">Columnas: Codigo, Nombre, Direccion, Ciudad, Estado, CodigoPostal, Pais, Latitud, Longitud y Notas. Si el código ya existe, se actualiza.</p>
+ </div>
+</section>
+</main><div id="toast" role="status"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="app.js"></script>
+</body></html>

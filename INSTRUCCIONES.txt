@@ -1,27 +1,34 @@
-DELIVERY ACCESS — PAQUETE WEB INSTALABLE
+DELIVERY ACCESS — ACTUALIZACIÓN CON MAPA Y AUTOCOMPLETADO
 
-CONTENIDO
-- Directorio de ubicaciones con códigos únicos.
-- Búsqueda, alta, edición y eliminación.
-- Coordenadas y acceso a navegación en mapas.
-- Importación de Excel/CSV (el lector externo necesita Internet al importar).
+INTERFAZ
+- Pantalla principal verde con pestañas Ubicaciones, Agregar e Importar / respaldo.
+- Buscador por código, nombre, dirección o ciudad.
+- Formulario de alta y edición con mapa visible.
+
+MAPA Y DIRECCIONES
+- Escribe una dirección y el sistema muestra sugerencias del mapa.
+- Al elegir una sugerencia, completa calle, ciudad, estado, ZIP, país y coordenadas cuando el proveedor tenga esos datos.
+- Puedes tocar el mapa o arrastrar el marcador para corregir el punto; se vuelven a consultar los campos de dirección.
+- También puedes usar el botón Mi ubicación (requiere permiso del dispositivo).
+- La búsqueda, el mapa y el autocompletado requieren Internet. El proveedor de geocodificación es OpenStreetMap Nominatim y el mapa usa teselas de OpenStreetMap.
+
+DIRECTORIO Y DATOS
+- Alta, edición, eliminación y búsqueda de ubicaciones.
+- Datos almacenados localmente en IndexedDB; las ubicaciones ya guardadas se consultan sin conexión.
+- Navegación al punto guardado mediante OpenStreetMap.
+- Importación Excel/CSV y restauración desde respaldo JSON.
 - Exportación CSV y respaldo JSON.
-- Almacenamiento local en el dispositivo y caché básica para abrir la app sin conexión después de la primera visita.
+- Si el código ya existe al importar, se actualiza.
 
 INSTALACIÓN
-1. Publica todos los archivos en un hosting HTTPS (por ejemplo GitHub Pages).
-2. En iPhone: abre la dirección en Safari > Compartir > Añadir a pantalla de inicio.
-3. En Android: abre la dirección en Chrome > menú > Instalar aplicación / Añadir a pantalla de inicio.
-4. Abre una vez con Internet para que se guarde la estructura básica.
+1. Publica todos los archivos en hosting HTTPS (GitHub Pages, por ejemplo).
+2. iPhone: abre la página en Safari > Compartir > Añadir a pantalla de inicio.
+3. Android: abre la página en Chrome > menú > Instalar aplicación.
+4. Abre una vez con Internet para instalar los recursos y luego podrás consultar el directorio sin conexión.
 
-IMPORTANTE
-- Es una PWA, no una aplicación nativa distribuida por App Store o Google Play.
-- Los datos se guardan localmente en cada dispositivo. No se sincronizan automáticamente entre iPhone y Android.
-- El respaldo JSON/CSV debe guardarse aparte. Para restaurar, usa la importación CSV/Excel; el JSON es una copia de seguridad legible que puede necesitar conversión antes de reimportarse.
-- El mapa y la búsqueda de direcciones requieren Internet. Las direcciones ya guardadas se consultan offline, pero los mapas externos no.
-- No hay PIN, Face ID, cifrado de datos ni respaldo automático en iCloud en esta versión. No guardes claves ni códigos de acceso sensibles.
-- Para importar XLSX se carga SheetJS desde CDN; se necesita Internet en ese momento.
-
-COLUMNAS DE IMPORTACIÓN
-Codigo, Nombre, Direccion, Latitud, Longitud, Notas.
-El código debe ser único. Si ya existe, el registro se actualiza.
+LIMITACIONES IMPORTANTES
+- Es una PWA instalable, no una app nativa de App Store o Google Play.
+- Las ubicaciones se guardan en el dispositivo y no se sincronizan automáticamente entre iPhone y Android.
+- El directorio funciona offline; la cartografía, la búsqueda y el autocompletado requieren conexión. Las imágenes del mapa no se descargan para uso offline.
+- Excel/CSV usa SheetJS desde CDN; para importar requiere Internet. JSON puede restaurarse desde un respaldo local.
+- El respaldo debe guardarse aparte. No hay sincronización automática con iCloud, PIN, Face ID ni cifrado en esta versión. Evita almacenar claves o códigos de acceso sensibles.
