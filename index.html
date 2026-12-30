@@ -1,43 +1,87 @@
 <!doctype html>
 <html lang="es">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#315b49"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="styles.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<title>Delivery Access</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#123b63">
+  <meta name="description" content="Directorio personal de ubicaciones y puntos de entrega.">
+  <title>Delivery Access</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 </head>
 <body>
-<header><div class="brand"><span class="pin">📍</span><div><h1>Delivery Access</h1><p>Directorio de ubicaciones y accesos · uso sin conexión</p></div></div></header>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">DA</div><div><strong>Delivery Access</strong><small>Directorio de entregas</small></div></div>
+  <button id="lockBtn" class="icon-btn" aria-label="Bloquear">🔒</button>
+</header>
+
 <main>
-<nav class="tabs"><button class="tab active" data-tab="places">Ubicaciones</button><button class="tab" data-tab="editor">Agregar</button><button class="tab" data-tab="backup">Importar / respaldo</button></nav>
-<section id="places" class="tab-panel">
- <div class="panel search-panel"><label for="search">Buscar por código, nombre, dirección o ciudad</label><input id="search" placeholder="Ej. LOC-0001, edificio o calle"><div class="search-meta"><span id="count">0 de 0 ubicaciones</span><span class="saved-pill">Guardado en este dispositivo</span></div></div>
- <div id="list" class="list"><div class="empty">Todavía no hay ubicaciones. Usa «Agregar» o importa tu archivo de Excel.</div></div>
-</section>
-<section id="editor" class="tab-panel hidden">
- <div class="panel"><div class="panel-title"><h2 id="editorTitle">Agregar ubicación</h2><button class="text-button" id="newLocation">Limpiar</button></div>
-  <label for="address">Buscar dirección en el mapa</label><div class="autocomplete"><input id="address" autocomplete="off" placeholder="Escribe una dirección o lugar..."><div id="suggestions" class="suggestions hidden"></div></div>
-  <div class="map-heading"><span>Selecciona el lugar en el mapa</span><button id="useMyLocation" class="small-button">Mi ubicación</button></div><div id="map" aria-label="Mapa para seleccionar ubicación"></div><p class="hint" id="mapHint">Busca una dirección y selecciona una sugerencia. También puedes mover el marcador.</p>
-  <div class="form-grid">
-   <label class="full">Dirección / calle<input id="street" placeholder="Calle y número"></label>
-   <label>Ciudad<input id="city" placeholder="Ciudad"></label><label>Estado<input id="state" placeholder="Estado"></label>
-   <label>Código postal<input id="postal" placeholder="ZIP"></label><label>País<input id="country" placeholder="País"></label>
-   <label>Código de ubicación *<input id="code" placeholder="LOC-0001"></label><label>Nombre / referencia<input id="name" placeholder="Edificio o cliente"></label>
-   <label>Latitud<input id="lat" inputmode="decimal" placeholder="Se completa con el mapa"></label><label>Longitud<input id="lng" inputmode="decimal" placeholder="Se completa con el mapa"></label>
-   <label class="full">Notas de acceso<textarea id="notes" rows="3" placeholder="Indicaciones para encontrar la entrada..."></textarea></label>
-  </div>
-  <div class="actions"><button id="save" class="primary">Guardar ubicación</button><button id="cancel" class="secondary">Cancelar</button></div>
-  <p class="hint">La búsqueda y el mapa necesitan Internet. Las direcciones, coordenadas y notas guardadas quedan disponibles sin conexión.</p>
- </div>
-</section>
-<section id="backup" class="tab-panel hidden">
- <div class="panel"><h2>Importar y respaldar</h2><p class="hint">Importa tu directorio desde Excel o CSV, o crea una copia de seguridad para conservar tus ubicaciones.</p>
-  <label class="file-button">Importar Excel / CSV<input id="file" type="file" accept=".xlsx,.xls,.csv,.json"></label>
-  <div class="actions"><button class="secondary" id="export">Exportar CSV</button><button class="secondary" id="backupJson">Respaldo JSON</button></div>
-  <p class="hint">Columnas: Codigo, Nombre, Direccion, Ciudad, Estado, CodigoPostal, Pais, Latitud, Longitud y Notas. Si el código ya existe, se actualiza.</p>
- </div>
-</section>
-</main><div id="toast" role="status"></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="app.js"></script>
-</body></html>
+  <section id="home" class="screen active">
+    <div class="welcome"><div><p class="eyebrow">TU DIRECTORIO</p><h1>Encuentra tu destino.</h1><p class="muted">Busca por código, nombre o dirección.</p></div></div>
+    <div class="search-wrap"><span>⌕</span><input id="globalSearch" placeholder="Buscar ubicación..." autocomplete="off"><button id="clearSearch" aria-label="Limpiar">×</button></div>
+    <div class="quick-row"><button class="primary" id="newLocationBtn">＋ Nueva ubicación</button><button class="secondary" data-screen="map">Ver mapa</button></div>
+    <div class="section-head"><h2>Resultados</h2><span id="resultCount" class="count">0 ubicaciones</span></div>
+    <div id="locationList" class="location-list"></div>
+    <div id="emptyState" class="empty"><div class="empty-icon">⌖</div><strong>Tu directorio está listo</strong><p>Agrega tu primera ubicación o importa una hoja de Excel.</p><button class="primary" id="emptyAddBtn">Agregar ubicación</button></div>
+  </section>
+
+  <section id="locations" class="screen">
+    <div class="page-heading"><p class="eyebrow">DIRECTORIO</p><h1>Tus ubicaciones</h1><p class="muted">Administra todos tus puntos de entrega.</p></div>
+    <div class="search-wrap"><span>⌕</span><input id="listSearch" placeholder="Filtrar ubicaciones..."></div>
+    <div id="allLocations" class="location-list"></div>
+  </section>
+
+  <section id="mapScreen" class="screen">
+    <div class="page-heading"><p class="eyebrow">EXPLORAR</p><h1>Mapa</h1><p class="muted">Visualiza tus puntos guardados.</p></div>
+    <div id="map"></div>
+    <p class="map-note">El mapa necesita conexión. Tus ubicaciones guardadas permanecen disponibles sin Internet.</p>
+    <div id="mapLocations" class="location-list compact"></div>
+  </section>
+
+  <section id="settings" class="screen">
+    <div class="page-heading"><p class="eyebrow">PREFERENCIAS</p><h1>Ajustes</h1><p class="muted">Importa, exporta y protege tu directorio.</p></div>
+    <div class="setting-card"><div><strong>Importar Excel o CSV</strong><p>Agrega ubicaciones desde una hoja de cálculo.</p></div><button class="secondary" id="importBtn">Importar</button><input type="file" id="importFile" accept=".xlsx,.xls,.csv" hidden></div>
+    <div class="setting-card"><div><strong>Exportar Excel</strong><p>Descarga todas tus ubicaciones.</p></div><button class="secondary" id="excelBtn">Exportar</button></div>
+    <div class="setting-card"><div><strong>Respaldo completo</strong><p>Guarda o restaura una copia JSON de tus datos.</p></div><div class="button-stack"><button class="secondary" id="backupBtn">Crear respaldo</button><button class="secondary" id="restoreBtn">Restaurar</button><input type="file" id="restoreFile" accept=".json" hidden></div></div>
+    <div class="setting-card"><div><strong>Protección con PIN</strong><p id="pinStatus">Configura un PIN para bloquear la aplicación.</p></div><button class="secondary" id="pinBtn">Configurar</button></div>
+    <div class="setting-card danger-card"><div><strong>Eliminar todos los datos</strong><p>Esta acción no se puede deshacer. Exporta un respaldo primero.</p></div><button class="danger" id="deleteAllBtn">Eliminar</button></div>
+    <p class="footnote">Los datos se guardan en este dispositivo. Exporta respaldos periódicamente para evitar pérdidas.</p>
+  </section>
+
+  <section id="editor" class="screen">
+    <div class="editor-head"><button class="back-btn" id="cancelEdit">←</button><div><p class="eyebrow">UBICACIÓN</p><h1 id="editorTitle">Nueva ubicación</h1></div></div>
+    <form id="locationForm">
+      <input type="hidden" id="recordId">
+      <label>Código único<input id="code" required maxlength="50" placeholder="Ej. LOC-0001"></label>
+      <label>Nombre o referencia<input id="name" maxlength="120" placeholder="Ej. Entrada principal"></label>
+      <label>Buscar dirección<input id="addressSearch" autocomplete="off" placeholder="Escribe una dirección..."><small class="hint">Selecciona una sugerencia para completar los campos.</small><div id="suggestions" class="suggestions"></div></label>
+      <label>Dirección<input id="address" required maxlength="220" placeholder="Calle y número"></label>
+      <div class="two-col"><label>Ciudad<input id="city" maxlength="100"></label><label>Estado<input id="state" maxlength="80"></label></div>
+      <div class="two-col"><label>ZIP / Código postal<input id="zip" maxlength="20"></label><label>País<input id="country" maxlength="80" value="United States"></label></div>
+      <div class="two-col"><label>Latitud<input id="lat" inputmode="decimal" placeholder="Opcional"></label><label>Longitud<input id="lng" inputmode="decimal" placeholder="Opcional"></label></div>
+      <label>Código de acceso<input id="accessCode" maxlength="120" placeholder="Código, gate o keypad"></label>
+      <label>Instrucciones<textarea id="instructions" rows="3" placeholder="Cómo entrar o dónde entregar..."></textarea></label>
+      <label>Notas<textarea id="notes" rows="3" placeholder="Información adicional..."></textarea></label>
+      <div class="form-actions"><button type="button" class="secondary" id="cancelEdit2">Cancelar</button><button type="submit" class="primary" id="saveBtn">Guardar ubicación</button></div>
+      <p id="formMessage" class="form-message" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-screen="home"><span>⌂</span>Inicio</button>
+  <button class="nav-item" data-screen="locations"><span>▤</span>Ubicaciones</button>
+  <button class="nav-item" data-screen="map"><span>⌖</span>Mapa</button>
+  <button class="nav-item" data-screen="settings"><span>⚙</span>Ajustes</button>
+</nav>
+
+<div id="detailModal" class="modal" aria-hidden="true"><div class="modal-panel"><button class="modal-close" id="closeDetail">×</button><div id="detailContent"></div></div></div>
+<div id="pinOverlay" class="pin-overlay hidden"><div class="pin-card"><div class="brand-icon">DA</div><h2>Delivery Access</h2><p>Introduce tu PIN para continuar.</p><input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN"><button id="unlockBtn" class="primary">Desbloquear</button><p id="pinError" class="form-message"></p></div></div>
+<div id="toast" class="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
